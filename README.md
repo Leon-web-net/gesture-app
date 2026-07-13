@@ -1,6 +1,6 @@
 # Gesture App — Real-Time Hand Gesture Recognition in the Browser
 
-Browser-based hand gesture recognition built with **React + TypeScript + Vite** and **MediaPipe Tasks Vision**. All inference runs client-side via WebAssembly — no backend, no video leaves the device.
+Browser-based hand gesture recognition built with **React + TypeScript + Vite** and **MediaPipe Tasks Vision**.
 
 > 🚧 **Status: in active development.** Live demo link coming soon.
 
