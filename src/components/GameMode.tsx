@@ -7,8 +7,13 @@ import { ROUND_SECONDS } from '../lib/game'
 import { CameraStatusOverlay } from './CameraStatusOverlay'
 import { FpsControl } from './FpsControl'
 
-export function GameMode() {
-  const { videoRef, status, errorMessage, retry } = useCamera()
+interface GameModeProps {
+  cameraEnabled: boolean
+  onCameraEnabledChange: (enabled: boolean) => void
+}
+
+export function GameMode({ cameraEnabled, onCameraEnabledChange }: GameModeProps) {
+  const { videoRef, status, errorMessage, retry } = useCamera(cameraEnabled)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [targetFps, setTargetFps] = useState(20)
   const [measuredFps, setMeasuredFps] = useState(0)
@@ -43,6 +48,7 @@ export function GameMode() {
           retry={retry}
           modelReady={modelReady}
           modelError={modelError}
+          onEnable={() => onCameraEnabledChange(true)}
         />
       </div>
 
@@ -51,12 +57,11 @@ export function GameMode() {
           <div className="game-hud">
             <h2>Gesture Match</h2>
             <p className="game-copy">
-              Match each gesture shown before the timer runs out. A single miss ends the run — how
-              long a streak can you hold?
+              Match each gesture shown before the timer runs out.
             </p>
             <p className="game-best">Best streak · {best}</p>
             <button type="button" className="game-btn" onClick={start} disabled={!ready}>
-              {ready ? 'Start game' : 'Preparing camera…'}
+              {ready ? 'Start game' : cameraEnabled ? 'Preparing camera…' : 'Camera is off'}
             </button>
           </div>
         )}

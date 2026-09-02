@@ -6,6 +6,8 @@ interface CameraStatusOverlayProps {
   retry: () => void
   modelReady: boolean
   modelError: string
+  /** When provided, the "camera off" state offers a button to switch it back on. */
+  onEnable?: () => void
 }
 
 // The dark overlay shown over the viewport while the camera or model isn't
@@ -16,9 +18,23 @@ export function CameraStatusOverlay({
   retry,
   modelReady,
   modelError,
+  onEnable,
 }: CameraStatusOverlayProps) {
   const show = status !== 'active' || !modelReady || !!modelError
   if (!show) return null
+
+  if (status === 'off') {
+    return (
+      <div className="viewport-overlay">
+        <p>Camera is off. No video is captured or processed.</p>
+        {onEnable && (
+          <button type="button" onClick={onEnable}>
+            Turn camera on
+          </button>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="viewport-overlay">

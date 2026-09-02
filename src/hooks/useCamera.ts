@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export type CameraStatus = 'idle' | 'requesting' | 'active' | 'denied' | 'error'
+export type CameraStatus = 'idle' | 'requesting' | 'active' | 'denied' | 'error' | 'off'
 
-export function useCamera() {
+/**
+ * Owns the webcam stream. Pass `enabled: false` to release the camera — the
+ * previous effect's cleanup stops every track, so the hardware indicator light
+ * goes out rather than just the picture being hidden.
+ */
+export function useCamera(enabled = true) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const [status, setStatus] = useState<CameraStatus>('idle')
@@ -13,6 +18,9 @@ export function useCamera() {
     const video = videoRef.current
     let cancelled = false
     let localStream: MediaStream | null = null
+
+    // Nothing to set up while off; `status` is reported as 'off' below.
+    if (!enabled) return
 
     async function start() {
       setStatus('requesting')
@@ -50,10 +58,13 @@ export function useCamera() {
       localStream?.getTracks().forEach((track) => track.stop())
       streamRef.current = null
       if (video) video.srcObject = null
+      // So a later restart doesn't briefly report the previous 'active'.
+      setStatus('idle')
+      setErrorMessage('')
     }
-  }, [retryToken])
+  }, [retryToken, enabled])
 
   const retry = useCallback(() => setRetryToken((t) => t + 1), [])
 
-  return { videoRef, status, errorMessage, retry }
+  return { videoRef, status: enabled ? status : 'off', errorMessage, retry }
 }

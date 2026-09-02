@@ -77,6 +77,10 @@
 /* ---------- Toolbar / mode toggle ---------- */
 .toolbar {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .mode-toggle {
@@ -105,6 +109,55 @@
 }
 .mode-toggle button:not(.active):hover {
   color: var(--text-strong);
+}
+
+/* ---------- Camera toggle ---------- */
+.camera-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.camera-toggle:hover {
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+}
+.camera-toggle.on {
+  color: var(--text-strong);
+}
+.camera-toggle-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: background 0.15s;
+}
+.camera-toggle.on .camera-toggle-track {
+  background: var(--accent);
+}
+.camera-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s;
+}
+.camera-toggle.on .camera-toggle-thumb {
+  transform: translateX(14px);
 }
 
 /* ---------- Gesture legend ---------- */

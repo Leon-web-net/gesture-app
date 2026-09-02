@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { ModeToggle, type Mode } from './components/ModeToggle'
 import { CameraView } from './components/CameraView'
+import { CameraToggle } from './components/CameraToggle'
 import { UploadView } from './components/UploadView'
 import { GameMode } from './components/GameMode'
 import { GestureLegend } from './components/GestureLegend'
@@ -33,6 +34,15 @@ function App() {
   const [hands, setHands] = useState<HandGesture[]>([])
   const [targetFps, setTargetFps] = useState(15)
   const [measuredFps, setMeasuredFps] = useState(0)
+  const [cameraEnabled, setCameraEnabled] = useState(true)
+
+  const handleCameraEnabledChange = useCallback((next: boolean) => {
+    if (!next) {
+      setHands([])
+      setMeasuredFps(0)
+    }
+    setCameraEnabled(next)
+  }, [])
 
   const handleModeChange = useCallback((next: Mode) => {
     setHands([])
@@ -49,7 +59,7 @@ function App() {
           <BrandMark />
           <div>
             <h1>Gesture Recognition</h1>
-            <p className="tagline">Real-time hand-gesture detection, running entirely in your browser.</p>
+            <p className="tagline">Real-time hand gesture detection</p>
           </div>
         </div>
         <nav className="site-nav">
@@ -61,17 +71,26 @@ function App() {
 
       <div className="toolbar">
         <ModeToggle mode={mode} onChange={handleModeChange} />
+        {mode !== 'upload' && (
+          <CameraToggle enabled={cameraEnabled} onChange={handleCameraEnabledChange} />
+        )}
       </div>
 
      
 
       <main className="stage">
         {mode === 'game' ? (
-          <GameMode />
+          <GameMode cameraEnabled={cameraEnabled} onCameraEnabledChange={handleCameraEnabledChange} />
         ) : (
           <>
             {mode === 'webcam' ? (
-              <CameraView onHands={setHands} targetFps={targetFps} onFps={setMeasuredFps} />
+              <CameraView
+                onHands={setHands}
+                targetFps={targetFps}
+                onFps={setMeasuredFps}
+                cameraEnabled={cameraEnabled}
+                onCameraEnabledChange={handleCameraEnabledChange}
+              />
             ) : (
               <UploadView onHands={setHands} />
             )}
@@ -92,10 +111,10 @@ function App() {
        <GestureLegend />
 
       <footer className="site-footer">
-        <span>Built with MediaPipe Tasks · inference runs on-device</span>
-        <a href={PERSONAL_SITE_URL} target="_blank" rel="noreferrer">
+        <span>Built with MediaPipe Tasks · inference runs on device</span>
+        {/* <a href={PERSONAL_SITE_URL} target="_blank" rel="noreferrer">
           Personal site&nbsp;↗
-        </a>
+        </a> */}
       </footer>
     </div>
   )

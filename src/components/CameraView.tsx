@@ -9,10 +9,18 @@ interface CameraViewProps {
   onHands: (hands: HandGesture[]) => void
   targetFps: number
   onFps: (fps: number) => void
+  cameraEnabled: boolean
+  onCameraEnabledChange: (enabled: boolean) => void
 }
 
-export function CameraView({ onHands, targetFps, onFps }: CameraViewProps) {
-  const { videoRef, status, errorMessage, retry } = useCamera()
+export function CameraView({
+  onHands,
+  targetFps,
+  onFps,
+  cameraEnabled,
+  onCameraEnabledChange,
+}: CameraViewProps) {
+  const { videoRef, status, errorMessage, retry } = useCamera(cameraEnabled)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const lastSigRef = useRef('')
 
@@ -54,6 +62,7 @@ export function CameraView({ onHands, targetFps, onFps }: CameraViewProps) {
         retry={retry}
         modelReady={modelReady}
         modelError={modelError}
+        onEnable={() => onCameraEnabledChange(true)}
       />
     </div>
   )
